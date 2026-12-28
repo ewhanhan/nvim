@@ -15,16 +15,18 @@ opt.exrc = true -- Project-local .nvim.lua/.lazy.lua config files
 opt.swapfile = false
 opt.colorcolumn = '80'
 
--- === REMOTE CLIPBOARD (SSH) ===
+-- === REMOTE CLIPBOARD (SSH, REX) ===
 -- Route yanks through OSC 52 so they reach the local machine's clipboard across
--- the ssh + nested-tmux hops. Gated to SSH so local nvim keeps native pbcopy.
+-- the ssh + nested-tmux hops. Gated so nvim in a local terminal keeps native
+-- pbcopy. Rex can show a pane on another machine without ssh, so SSH_CONNECTION
+-- is unset there; REX_BLOCK is set in every Rex pane, local ones included.
 -- LazyVim empties 'clipboard' under SSH to allow this, but inside tmux Neovim's
 -- provider picks the tmux buffer before OSC 52 (provider/clipboard.vim resolves
 -- $TMUX before the osc52 branch), so force the provider explicitly here.
 -- Paste reads the local register to avoid the "Waiting for OSC 52 response"
 -- freeze; use the terminal's own paste (Cmd+V) to paste the host clipboard.
 -- https://github.com/neovim/neovim/discussions/28010
-if vim.env.SSH_CONNECTION then
+if vim.env.SSH_CONNECTION or vim.env.REX_BLOCK then
   opt.clipboard = 'unnamedplus'
 
   local function paste()
